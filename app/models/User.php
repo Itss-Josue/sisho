@@ -5,7 +5,7 @@ class User {
     private $db;
 
     public function __construct() {
-        $this->db = Database::getInstance();
+        $this->db = Database::getInstance(); // obtiene PDO
     }
 
     public function login($username, $password) {
@@ -13,6 +13,7 @@ class User {
         $stmt->execute([$username]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
+        // ⚠️ Comparación con sha256
         if ($user && hash('sha256', $password) === $user['password']) {
             return $user;
         }

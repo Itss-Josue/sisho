@@ -1,15 +1,23 @@
 <?php
 require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../app/controllers/HotelController.php';
 
-$controller = $_GET['controller'] ?? 'hotel';
-$action     = $_GET['action'] ?? 'index';
+// Router
+$controllerName = $_GET['controller'] ?? 'auth';
+$action = $_GET['action'] ?? 'login';
 
-// Crear la conexión con la BD
-$pdo = Database::connect();
+// Cargar controlador
+$controllerClass = ucfirst($controllerName) . 'Controller';
+$controllerFile = __DIR__ . "/../app/controllers/{$controllerClass}.php";
 
-// Crear controlador pasándole $pdo
-if ($controller === 'hotel') {
-    $controllerInstance = new HotelController($pdo);
-    $controllerInstance->$action();
+if (file_exists($controllerFile)) {
+    require_once $controllerFile;
+    $controller = new $controllerClass();
+
+    if (method_exists($controller, $action)) {
+        $controller->$action();
+    } else {
+        die("La acción '$action' no existe en el controlador '$controllerClass'.");
+    }
+} else {
+    die("El controlador '$controllerClass' no existe.");
 }

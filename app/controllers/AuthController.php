@@ -1,5 +1,5 @@
 <?php
-// app/controllers/AuthController.php
+require_once __DIR__ . '/../models/User.php';
 
 class AuthController {
     public function login() {
@@ -11,10 +11,12 @@ class AuthController {
             $username = $_POST['username'] ?? '';
             $password = $_POST['password'] ?? '';
 
-            // aquí deberías validar con la BD
-            if ($username === 'admin' && $password === 'admin123') {
-                $_SESSION['user'] = $username;
-                header('Location: index.php?controller=hotel&action=index');
+            $userModel = new User();
+            $user = $userModel->login($username, $password);
+
+            if ($user) {
+                $_SESSION['user'] = $user;
+                header("Location: index.php?controller=hotel&action=index");
                 exit;
             } else {
                 $error = "Usuario o contraseña incorrectos.";
@@ -30,7 +32,10 @@ class AuthController {
             session_start();
         }
         session_destroy();
-        header('Location: index.php?controller=auth&action=login');
+        unset($_SESSION['user']);
+
+        // Redirigir siempre al login
+        header("Location: index.php?controller=auth&action=login");
         exit;
     }
 }
